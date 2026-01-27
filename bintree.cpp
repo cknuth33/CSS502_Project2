@@ -1,7 +1,7 @@
 // ------------------------------------------------ bintree.cpp -------------------------------------------------------
 // Conner Knuth - CSS 502 A Wi26
 // Created Jan 19, 2026
-// Modified Jan 21, 2026
+// Modified Jan 26, 2026
 // --------------------------------------------------------------------------------------------------------------------
 // The purpose of this file is to implement the necessary functions of a Binary Search Tree
 // With the use of this class, Project 2 will read a data file containing short strings and build a BST
