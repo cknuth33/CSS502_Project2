@@ -159,9 +159,9 @@ bool BinTree::retrieve(const NodeData& target, NodeData*& found) const {
 // Returns the height for a given target, 0 if target not found
 // Uses two helper functions
 int BinTree::getHeight(const NodeData& target) const {
-    Node* n = findNode(root, target);       // First check if target exists in tree
+    Node* n = findNode(root, target);                           // First check if target exists in tree
     if (n == nullptr) return 0;
-    return heightHelper(n);                 // Then return height
+    return heightHelper(n);                                     // Then return height
 }
 
 // --------------------------------------------------------------------------------------------------------------------
@@ -184,45 +184,42 @@ int BinTree::heightHelper(const Node* current) {
     return 1 + max(heightHelper(current->left), heightHelper(current->right));
 }
 
-// ---------------- bstreeToArray ----------------
-// Inorder traversal, moves NodeData* into array, leaves tree empty.
-// Assumes array has 100 slots and is initially all NULL (per assignment).
-
+// --------------------------------------------------------------------------------------------------------------------
+// Sets index to 0, passes array to helper function, sets root to nullptr
 void BinTree::bstreeToArray(NodeData* array[]) {
     int index = 0;
     bstreeToArrayHelper(root, array, index);
     root = nullptr;
 }
 
+// --------------------------------------------------------------------------------------------------------------------
+// Moves data from tree into array; takes a reference to Node pointer, array of NodeData pointers, and array index
+// Inorder traversal, adds data to array in sorted order
 void BinTree::bstreeToArrayHelper(Node*& current, NodeData* array[], int& index) {
     if (current == nullptr) return;
 
-    bstreeToArrayHelper(current->left, array, index);
+    bstreeToArrayHelper(current->left, array, index);       // Traverse left
 
-    array[index++] = current->data; // move ownership to array
+    array[index++] = current->data;                               // Move ownership to array
     current->data = nullptr;
 
-    bstreeToArrayHelper(current->right, array, index);
+    bstreeToArrayHelper(current->right, array, index);      // Traverse right
 
-    delete current;                 // delete node only (NOT NodeData)
+    delete current;                                               // Delete node only
     current = nullptr;
 }
 
-// ---------------- arrayToBSTree ----------------
-// Builds a balanced tree from a sorted array of NodeData*.
-// Leaves the array full of NULL pointers (per assignment).
-// If tree currently has data, we delete it first to avoid leaks.
-
+// --------------------------------------------------------------------------------------------------------------------
+// Takes an array, finds the highest non-null index, and passes index 0 - index high to the helper function
 void BinTree::arrayToBSTree(NodeData* array[]) {
     makeEmpty();
 
-    // Find highest non-null index (assume size 100)
-    int high = -1;
+    int high = -1;                                                // Find highest non-null index (assume size 100)
     for (int i = 0; i < 100; ++i) {
         if (array[i] != nullptr) high = i;
     }
 
-    if (high < 0) {
+    if (high < 0) {                                               // Array is empty
         root = nullptr;
         return;
     }
@@ -230,17 +227,15 @@ void BinTree::arrayToBSTree(NodeData* array[]) {
     root = arrayToBSTreeHelper(array, 0, high);
 }
 
-// Balanced build: root at (low+high)/2 recursively.
-// The array should be sorted and dense for this assignment.
-// This version is also tolerant of a few NULLs (scans outward for mid).
-
+// --------------------------------------------------------------------------------------------------------------------
+// Builds a balanced tree based on arguments array, index low, and index high
 BinTree::Node* BinTree::arrayToBSTreeHelper(NodeData* array[], int low, int high) {
     if (low > high) return nullptr;
 
-    int mid = (low + high) / 2;
+    int mid = (low + high) / 2;                                 // Find mid-point of array to use for root
 
-    // If array is sparse (shouldn't be after bstreeToArray, but safe):
-    if (array[mid] == nullptr) {
+
+    if (array[mid] == nullptr) {                                // Checks for sparse array
         int L = mid - 1;
         int R = mid + 1;
         while (L >= low || R <= high) {
@@ -248,25 +243,27 @@ BinTree::Node* BinTree::arrayToBSTreeHelper(NodeData* array[], int low, int high
             if (R <= high && array[R] != nullptr) { mid = R; break; }
             --L; ++R;
         }
-        if (array[mid] == nullptr) return nullptr; // no data in this range
+        if (array[mid] == nullptr) return nullptr;              // No data in this range
     }
-
+    // Start building array
     Node* n = new Node{array[mid], nullptr, nullptr};
-    array[mid] = nullptr; // array is emptied as we build
+    array[mid] = nullptr;                                       // Array is emptied as tree is filled
 
-    n->left = arrayToBSTreeHelper(array, low, mid - 1);
-    n->right = arrayToBSTreeHelper(array, mid + 1, high);
-    return n;
+    n->left = arrayToBSTreeHelper(array, low, mid - 1);    // Build left subtree
+    n->right = arrayToBSTreeHelper(array, mid + 1, high);   // Build right subtree
+    return n;                                                   // Return root node pointer
 }
 
-// ---------------- operator<< (inorder) ----------------
-
+// --------------------------------------------------------------------------------------------------------------------
+// Overloaded output operator; calls helper function to assist with inorder traversal
 std::ostream& operator<<(std::ostream& out, const BinTree& t) {
     t.inorderHelper(t.root, out);
     out << std::endl;
     return out;
 }
 
+// --------------------------------------------------------------------------------------------------------------------
+// Traverses the tree inorder to print data
 void BinTree::inorderHelper(const Node* current, std::ostream& out) const {
     if (current == nullptr) return;
     inorderHelper(current->left, out);
@@ -274,13 +271,14 @@ void BinTree::inorderHelper(const Node* current, std::ostream& out) const {
     inorderHelper(current->right, out);
 }
 
-// ---------------- sideways display ----------------
-// Matches the provided style (right subtree first, indented by level).
-
+// --------------------------------------------------------------------------------------------------------------------
+// Calls Sideways to help with visualizing the tree
 void BinTree::displaySideways() const {
     sideways(root, 0);
 }
 
+// --------------------------------------------------------------------------------------------------------------------
+// Prints data based on Node's level in the tree; helps to visualize tree
 void BinTree::sideways(Node* current, int level) const {
     if (current == nullptr) return;
 
