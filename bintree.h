@@ -47,7 +47,7 @@ private:
     Node* deepCopy(const Node* current);                  // deep copy subtree
     static bool equalsHelper(const Node* a, const Node* b);      // structure + data
 
-    static Node* findNodeGeneral(Node* current, const NodeData& target); // no BST assumptions
+    static Node* findNode(Node* current, const NodeData& target); // no BST assumptions
     static int heightHelper(const Node* current);                // height of subtree
 
     void bstreeToArrayHelper(Node*& current, NodeData* array[], int& index);

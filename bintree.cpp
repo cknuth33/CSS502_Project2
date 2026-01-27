@@ -6,64 +6,80 @@
 // The purpose of this file is to implement the necessary functions of a Binary Search Tree
 // With the use of this class, Project 2 will read a data file containing short strings and build a BST
 // based on the alphabetical value of those strings (a's to the left, z's to the right).
-// The Project will use functions
+// The Project will use function insert to build a tree, and then use bstreeToArray to transfer the nodes into an
+// array. Finally, it will use arrayToBSTree to transfer the nodes from an array and build a balanced Binary
+// Search Tree.
 // --------------------------------------------------------------------------------------------------------------------
-// Notes on specifications, special algorithms, and assumptions.
+// Special Algorithms:
+// --operator<< and bstToArray use inorder traversal to guarantee sorted order in the Binary Search Tree
+// --getHeight does not assume BST ordering; it checks the height of every leaf
+// Assumptions:
+// --input file with tree data is formatted such that every tree ends before "$$"
+// --bstToArray assumes that no tree will be larger than 100 nodes
 // --------------------------------------------------------------------------------------------------------------------
 
 #include "bintree.h"
 #include <algorithm>
 using namespace std;
 
-// ---------------- constructors / destructor ----------------
-
+// --------------------------------------------------------------------------------------------------------------------
+// Default constructor
 BinTree::BinTree() : root(nullptr) {}
 
+// --------------------------------------------------------------------------------------------------------------------
+// Copy constructor
 BinTree::BinTree(const BinTree& other) : root(nullptr) {
     root = deepCopy(other.root);
 }
 
+// --------------------------------------------------------------------------------------------------------------------
+// Destructor
 BinTree::~BinTree() {
     makeEmpty();
 }
 
-// ---------------- basic ops ----------------
-
+// --------------------------------------------------------------------------------------------------------------------
+// checks to see if a BinTree object is empty
 bool BinTree::isEmpty() const {
     return root == nullptr;
 }
 
+// --------------------------------------------------------------------------------------------------------------------
+// Calls makeEmpty helper
 void BinTree::makeEmpty() {
     makeEmptyHelper(root);
     root = nullptr;
 }
 
+// --------------------------------------------------------------------------------------------------------------------
+// Recursively and inclusively deletes the data and nodes in the subtree of a given root node
 void BinTree::makeEmptyHelper(Node*& current) {
     if (current == nullptr) return;
 
     makeEmptyHelper(current->left);
     makeEmptyHelper(current->right);
 
-    delete current->data;   // tree owns NodeData*
+    delete current->data;
     current->data = nullptr;
 
     delete current;
     current = nullptr;
 }
-// ---------------- deep copy ----------------
 
+// --------------------------------------------------------------------------------------------------------------------
+// Copy constructor helper
 BinTree::Node* BinTree::deepCopy(const Node* current) {
     if (current == nullptr) return nullptr;
 
     Node* n = new Node;
-    n->data = new NodeData(*current->data);  // NodeData copy
+    n->data = new NodeData(*current->data);
     n->left = deepCopy(current->left);
     n->right = deepCopy(current->right);
     return n;
 }
 
-// ---------------- assignment ----------------
-
+// --------------------------------------------------------------------------------------------------------------------
+// Overloaded assignment operator
 BinTree& BinTree::operator=(const BinTree& rhs) {
     if (this == &rhs) return *this;
 
@@ -72,16 +88,20 @@ BinTree& BinTree::operator=(const BinTree& rhs) {
     return *this;
 }
 
-// ---------------- equality ----------------
-
+// --------------------------------------------------------------------------------------------------------------------
+// Overloaded equality operator
 bool BinTree::operator==(const BinTree& rhs) const {
     return equalsHelper(root, rhs.root);
 }
 
+// --------------------------------------------------------------------------------------------------------------------
+// Overloaded inequality operator
 bool BinTree::operator!=(const BinTree& rhs) const {
     return !(*this == rhs);
 }
 
+// --------------------------------------------------------------------------------------------------------------------
+// Overloaded inequality helper
 bool BinTree::equalsHelper(const Node* a, const Node* b) {
     if (a == nullptr && b == nullptr) return true;
     if (a == nullptr || b == nullptr) return false;
@@ -91,8 +111,10 @@ bool BinTree::equalsHelper(const Node* a, const Node* b) {
     return equalsHelper(a->left, b->left) && equalsHelper(a->right, b->right);
 }
 
-// ---------------- insert (BST) ----------------
-// duplicates are rejected (caller deletes NodeData* if insert returns false)
+// --------------------------------------------------------------------------------------------------------------------
+// Inserts a node with the given data at the correctly sorted position
+// Does not insert duplicates; returns false
+// Returns true if successfully inserted
 
 bool BinTree::insert(NodeData* data) {
     if (data == nullptr) return false;
@@ -100,7 +122,7 @@ bool BinTree::insert(NodeData* data) {
     Node** cur = &root;
     while (*cur != nullptr) {
         if (*data == *(*cur)->data) {
-            return false; // duplicate
+            return false;
         } else if (*data < *(*cur)->data) {
             cur = &((*cur)->left);
         } else {
@@ -112,8 +134,9 @@ bool BinTree::insert(NodeData* data) {
     return true;
 }
 
-// ---------------- retrieve (BST search) ----------------
-
+// --------------------------------------------------------------------------------------------------------------------
+// Retrieves the given object in the BST and points at it with "found"; returns true
+// Returns false if not found
 bool BinTree::retrieve(const NodeData& target, NodeData*& found) const {
     found = nullptr;
     Node* cur = root;
@@ -132,26 +155,30 @@ bool BinTree::retrieve(const NodeData& target, NodeData*& found) const {
     return false;
 }
 
-// ---------------- getHeight (GENERAL TREE SEARCH) ----------------
-// Special instruction: do NOT assume BST ordering for this function.
-
+// --------------------------------------------------------------------------------------------------------------------
+// Returns the height for a given target, 0 if target not found
+// Uses two helper functions
 int BinTree::getHeight(const NodeData& target) const {
-    Node* n = findNodeGeneral(root, target);
+    Node* n = findNode(root, target);       // First check if target exists in tree
     if (n == nullptr) return 0;
-    return heightHelper(n);
+    return heightHelper(n);                 // Then return height
 }
 
-BinTree::Node* BinTree::findNodeGeneral(Node* current, const NodeData& target) {
-    if (current == nullptr) return nullptr;
+// --------------------------------------------------------------------------------------------------------------------
+// Searches a tree for a target node; needed for a General Tree where a value could be anywhere
+BinTree::Node* BinTree::findNode(Node* current, const NodeData& target) {
+    if (current == nullptr) return nullptr;                     // Return nullptr if not found
 
-    if (*current->data == target) return current;
+    if (*current->data == target) return current;               // Check current node
 
-    Node* leftHit = findNodeGeneral(current->left, target);
-    if (leftHit != nullptr) return leftHit;
+    Node* found = findNode(current->left, target);              // Search left subtree
+    if (found != nullptr) return found;
 
-    return findNodeGeneral(current->right, target);
+    return findNode(current->right, target);                    // Search right subtree
 }
 
+// --------------------------------------------------------------------------------------------------------------------
+// Calculates the height level of a given node
 int BinTree::heightHelper(const Node* current) {
     if (current == nullptr) return 0;
     return 1 + max(heightHelper(current->left), heightHelper(current->right));
